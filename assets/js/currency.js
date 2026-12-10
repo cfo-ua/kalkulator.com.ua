@@ -11,6 +11,13 @@ const TOP_CURRENCIES = [
 ];
 const UAH = { code: "UAH", name: "Гривня" };
 
+// Today's date in the visitor's local time zone as 'YYYY-MM-DD'
+// (toISOString() uses UTC, which is still "yesterday" in Kyiv until 02:00/03:00).
+function localTodayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 let nbuHistory = null;
 async function loadNBURates() {
   if (nbuHistory) return nbuHistory;
@@ -60,7 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Set today's date as default and max
   if (dateInput) {
-    const todayStr = (new Date()).toISOString().slice(0, 10);
+    const todayStr = localTodayStr();
     dateInput.value = todayStr;
     dateInput.max = todayStr;
   }
@@ -261,7 +268,7 @@ document.addEventListener("DOMContentLoaded", function () {
       labels = downLabels;
       data = downData;
     } else {
-      let endDate = endDateStr ? new Date(endDateStr) : new Date();
+      let endDate = new Date(endDateStr || localTodayStr());
       let startDate = new Date(endDate);
       startDate.setDate(endDate.getDate() - (rangeDays - 1));
       if (startDate > endDate) startDate = endDate;
